@@ -1,0 +1,306 @@
+/* ── Section 3 · Fighters ("Characters" artboard) ─────────────────────────── */
+
+.fighters {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: max(100vh, 760px);
+  height: max(100svh, 760px);
+  background: #05060d;
+}
+
+/* stage background: the red curtain, darkened only on the left edge + bottom */
+.fighters__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+.fighters__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(5, 6, 13, 0.85) 0%, rgba(5, 6, 13, 0.35) 22%, rgba(5, 6, 13, 0) 40%),
+    linear-gradient(0deg, rgba(5, 6, 13, 0.75) 0%, rgba(5, 6, 13, 0) 34%);
+}
+/* a soft spotlight cone over centre stage — this is what flickers on a switch */
+.fighters__light {
+  position: absolute;
+  left: 50%;
+  top: -10%;
+  width: min(900px, 90vw);
+  height: 95%;
+  translate: -50% 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 50% 60% at 50% 0%, rgba(190, 210, 255, 0.22) 0%, rgba(255, 60, 110, 0.1) 45%, rgba(0, 0, 0, 0) 75%);
+  mix-blend-mode: screen;
+}
+
+.fighters__title {
+  position: absolute;
+  left: var(--gutter);
+  top: 56px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(44px, 4.4vw, 64px);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+/* ── the stage: the selected fighter's render, centre stage ─────────────── */
+.fighters__stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* full-stage wrapper (GSAP slides/fades/scales this) … */
+.stage__render {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 86%;
+}
+/* … holding the render, centred on the page under the spotlight */
+.stage__img {
+  position: absolute;
+  left: 50%;
+  bottom: 13.3%; /* 120 / 900 */
+  height: 75%;
+  width: auto;
+  max-width: none;
+  translate: -50% 0;
+  filter: drop-shadow(0 0 40px rgba(242, 16, 90, 0.35));
+}
+
+/* ── info stack, middle-left ─────────────────────────────────────────────── */
+.fighters__info {
+  position: absolute;
+  left: var(--gutter);
+  top: 33.3%; /* 300 / 900 */
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.fighters__short {
+  font-family: var(--font-display);
+  font-size: clamp(52px, 5.3vw, 76px);
+  line-height: 0.9;
+  text-transform: uppercase;
+  text-shadow: 0 6px 30px rgba(0, 0, 0, 0.6);
+  transform-origin: 0 60%;
+  white-space: nowrap;
+}
+.fighters__full {
+  margin-top: 6px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-nav);
+}
+.fighters__label {
+  margin-top: 22px;
+  padding: 3px 10px;
+  background: var(--accent);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.fighters__label + .fighters__value + .fighters__label {
+  margin-top: 14px;
+}
+.fighters__value {
+  margin-top: 6px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+}
+
+/* ── roster: 11 × 3 frosted-glass tiles, bottom centre ──────────────────── */
+.roster {
+  position: absolute;
+  left: 50%;
+  bottom: 84px;
+  width: min(760px, calc(100% - 2 * var(--gutter)));
+  translate: -50% 0;
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 6px;
+}
+.roster__tile {
+  position: relative;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  color: #fff;
+  background: rgba(10, 12, 30, 0.28);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s, box-shadow 0.2s;
+}
+.roster__tile:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.roster__tile.is-selected {
+  background: rgba(242, 16, 90, 0.45);
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 18px var(--accent);
+  transform: translateY(-4px);
+}
+.roster__tile:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+.roster__portrait {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  height: 170px;
+  width: auto;
+  max-width: none;
+  translate: -50% 0;
+  pointer-events: none;
+}
+/* no portrait: the name, in small caps */
+.roster__name {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.75);
+}
+/* with a portrait the name is only for phones (see below) */
+.roster__name--over {
+  display: none;
+}
+.roster__tile--next {
+  cursor: not-allowed;
+  font-family: var(--font-display);
+  font-size: 26px;
+  color: rgba(255, 255, 255, 0.55);
+}
+.roster__tile--next:hover {
+  background: rgba(10, 12, 30, 0.28);
+}
+
+/* ── tablet: info on top of the stage's left, smaller roster ────────────── */
+@media (max-width: 1023px) {
+  .fighters__info {
+    top: 150px;
+    width: 240px;
+  }
+  .roster {
+    bottom: 48px;
+  }
+  .roster__tile {
+    height: 52px;
+  }
+}
+
+/* ── phone: title, render (shorter), info, roster 4 per row that scrolls ── */
+@media (max-width: 767px) {
+  .fighters {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 44px var(--gutter) 48px;
+  }
+  .fighters__bg {
+    object-position: 50% 30%;
+  }
+  .fighters__shade {
+    background: linear-gradient(0deg, rgba(5, 6, 13, 0.92) 0%, rgba(5, 6, 13, 0.4) 45%, rgba(5, 6, 13, 0.1) 70%);
+  }
+  .fighters__light {
+    height: 60%;
+  }
+  .fighters__title {
+    position: static;
+    font-size: 40px;
+  }
+  .fighters__stage {
+    position: relative;
+    inset: auto;
+    height: 360px;
+    margin-top: 12px;
+  }
+  .stage__img {
+    bottom: 0;
+    height: 100%;
+  }
+  .fighters__info {
+    position: static;
+    width: auto;
+    margin-top: 16px;
+  }
+  .fighters__short {
+    font-size: 48px;
+  }
+  .fighters__label {
+    margin-top: 16px;
+  }
+  .fighters__value {
+    font-size: 18px;
+  }
+  .roster {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    translate: none;
+    width: auto;
+    margin-top: 28px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* three rows visible, the rest scrolls inside the box */
+    max-height: calc(3 * 84px + 2 * 6px + 8px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px 2px 2px;
+    scrollbar-width: thin;
+  }
+  .roster__tile {
+    height: 84px;
+    flex: none;
+  }
+  .roster__name--over {
+    display: block;
+    inset: auto 0 0 0;
+    padding: 4px 5px;
+    text-align: left;
+    color: #fff;
+    background: linear-gradient(0deg, rgba(5, 7, 13, 0.95), rgba(5, 7, 13, 0));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roster__tile {
+    transition: none;
+  }
+}

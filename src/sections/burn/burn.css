@@ -1,0 +1,29 @@
+/* ── Burn transition (TEKKEN hero) ─────────────────────────────────────────
+ * The visuals are a WebGL plane drawn on the fixed canvas BEHIND the DOM,
+ * glued to .burn__surface (inset: 0 inside the pinned hero). The DOM provides
+ * the box to follow, the plain <img> key art (shown until WebGL has drawn a
+ * real frame, and the whole time without WebGL or with reduced motion), and
+ * the hero text, which the scrubbed timeline fades out.
+ */
+.burn {
+  position: relative;
+}
+
+/* The box the WebGL plane follows: exactly the pinned hero. */
+.burn__surface {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* WebGL is drawing the key art: let the canvas show through the hero and
+   fade the <img> out (it stays in the DOM for its alt text). */
+.burn .keyart__img {
+  transition: opacity 0.6s ease;
+}
+.burn.is-webgl .hero {
+  background: transparent;
+}
+.burn.is-webgl .keyart__img {
+  opacity: 0;
+}
