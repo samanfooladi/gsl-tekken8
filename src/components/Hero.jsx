@@ -4,6 +4,7 @@ import KeyArt from './KeyArt.jsx'
 import ReviewStrip from './ReviewStrip.jsx'
 import { NAV_LINKS, OFFICIAL_SITE, PLATFORMS, TRAILER_EMBED_URL } from '../content.js'
 import { afterFirstPaint } from '../lib/media.js'
+import { complete, isRevealed, whenRevealed } from '../lib/loader.js'
 
 const LOGO = '/assets/tekken8-logo-white.png'
 
@@ -143,7 +144,9 @@ export default function Hero() {
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const q = gsap.utils.selector(heroRef)
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+      // built now (hidden under the loading screen), played once it lifts
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, paused: !isRevealed() })
+      whenRevealed().then(() => tl.play())
       tl.from(artRef.current, { opacity: 0, scale: 1.08, duration: 1.8, ease: 'power2.out', clearProps: 'transform,opacity' }, 0)
         .from(q('[data-intro="nav"]'), { opacity: 0, y: -12, duration: 0.7 }, 0.2)
         .from(q('.title__logo'), { opacity: 0, y: 46, skewY: 5, duration: 0.9 }, 0.3)
@@ -171,6 +174,8 @@ export default function Hero() {
         if (cancelled) destroy()
       } catch (err) {
         console.warn('[hero] scroll/WebGL engine failed to start; keeping the static hero.', err)
+      } finally {
+        if (!cancelled) complete('engine')
       }
     })
     return () => {

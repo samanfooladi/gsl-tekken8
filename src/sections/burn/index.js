@@ -37,6 +37,7 @@ import { MQ } from '../../config.js';
 import { onTick, PRIORITY } from '../../core/loop.js';
 import { debugFolder } from '../../core/debug.js';
 import { assetExists } from '../../lib/media.js';
+import { isRevealed } from '../../lib/loader.js';
 import { CHAR_TINT, createBurnPlane, EDGE_COLOR, HOT_COLOR } from './BurnPlane.js';
 import { computeFireMask, MASK_DEFAULTS } from './fireMask.js';
 
@@ -231,7 +232,7 @@ export async function init({ webgl, pointer }) {
     // and the hero's load-in has finished animating the DOM art.
     let frames = 0;
     const offReveal = onTick(() => {
-      if (++frames < 2 || gsap.isTweening(artEl)) return;
+      if (++frames < 2 || !isRevealed() || gsap.isTweening(artEl)) return;
       root.classList.add('is-webgl');
       offReveal();
     }, PRIORITY.DEBUG);

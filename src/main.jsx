@@ -2,6 +2,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import { startLoader } from './lib/loader.js'
+
+startLoader()
 
 // The pinned burn is built after first paint; a browser-restored scroll
 // position mid-pin would make it snap into place. Always start at the top

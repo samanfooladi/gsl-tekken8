@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="is-loading">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -21,8 +21,51 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap"
     />
+    <!-- Loading screen: inline so it paints on the first frame (see src/lib/loader.js) -->
+    <style>
+      html.is-loading, html.is-loading body { overflow: hidden; }
+      .loader {
+        --p: 0;
+        position: fixed; inset: 0; z-index: 9999;
+        display: grid; place-items: center;
+        background: #05070d radial-gradient(120% 80% at 50% 110%, rgba(242, 16, 90, 0.16), transparent 60%);
+        color: #fff;
+        transition: opacity 0.7s ease 0.15s, visibility 0s linear 0.85s;
+      }
+      .loader__inner { display: grid; justify-items: center; gap: 22px; width: min(320px, 70vw); transition: transform 0.7s cubic-bezier(0.6, 0, 0.3, 1), opacity 0.45s ease; }
+      .loader__logo { width: 100%; height: auto; animation: loader-pulse 1.6s ease-in-out infinite; }
+      .loader__bar { position: relative; width: 100%; height: 2px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+      .loader__bar::after {
+        content: ''; position: absolute; inset: 0;
+        background: linear-gradient(90deg, #f2105a, #ff6a3d);
+        box-shadow: 0 0 12px #f2105a;
+        transform-origin: left; transform: scaleX(var(--p));
+      }
+      .loader__meta {
+        display: flex; justify-content: space-between; width: 100%;
+        font: 600 13px/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+        letter-spacing: 0.24em; text-transform: uppercase; color: #9aa0b3;
+      }
+      .loader__meta b { color: #fff; font-weight: 600; letter-spacing: 0.08em; }
+      .loader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+      .loader.is-done .loader__inner { transform: translateY(-18px) scale(0.96); opacity: 0; }
+      .loader.is-done .loader__logo { animation: none; }
+      @keyframes loader-pulse { 50% { opacity: 0.55; } }
+      @media (prefers-reduced-motion: reduce) {
+        .loader, .loader__inner { transition-duration: 0.01s; }
+        .loader__logo { animation: none; }
+      }
+    </style>
+    <noscript><style>.loader { display: none; } html.is-loading, html.is-loading body { overflow: auto; }</style></noscript>
   </head>
   <body>
+    <div class="loader" id="loader" role="status" aria-live="polite" aria-busy="true" aria-label="Loading">
+      <div class="loader__inner">
+        <img class="loader__logo" src="/assets/tekken8-logo-white.png" alt="TEKKEN 8" width="420" height="59" />
+        <div class="loader__bar" aria-hidden="true"></div>
+        <div class="loader__meta" aria-hidden="true"><span>Loading</span><b><span data-loader-pct>00</span>%</b></div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

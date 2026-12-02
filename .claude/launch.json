@@ -7,6 +7,13 @@
       "runtimeArgs": ["vite", "--port", "5174", "--strictPort", "--host", "127.0.0.1"],
       "port": 5174,
       "url": "http://127.0.0.1:5174"
+    },
+    {
+      "name": "dev-alt",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "--port", "5175", "--strictPort", "--host", "127.0.0.1", "--bypass-lock"],
+      "port": 5175,
+      "url": "http://127.0.0.1:5175"
     }
   ]
 }

@@ -16,9 +16,10 @@
  *  5. sections.init()    IN DOCUMENT ORDER (pins shift every trigger below).
  *  6. ScrollTrigger.refresh()  one clean measurement pass.
  *
- * There's no separate preloader: the plain <img> hero plays that role. The
- * canvas sits behind it until burn/index.js has precompiled everything and
- * drawn a real frame, then the <img> fades out.
+ * The loading screen (index.html #loader, lib/loader.js) stays up until this
+ * boot has finished and the Story intro media is ready. The canvas sits
+ * behind the plain <img> hero until burn/index.js has precompiled everything
+ * and drawn a real frame, then (after the reveal) the <img> fades out.
  */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -28,6 +29,7 @@ import { createScroll } from './scroll.js';
 import { createPointer } from './pointer.js';
 import { initDebug } from './debug.js';
 import { createWebGL } from './webgl/index.js';
+import { isRevealed, whenRevealed } from '../lib/loader.js';
 import * as burn from '../sections/burn/index.js';
 import * as story from '../sections/story/index.js';
 
@@ -39,6 +41,11 @@ const SECTIONS = { burn, story };
 export async function boot() {
   startLoop();
   const scroll = createScroll();
+  // no scrolling under the loading screen
+  if (!isRevealed()) {
+    scroll.stop();
+    whenRevealed().then(() => scroll.start());
+  }
   const pointer = createPointer();
 
   // ONE fixed canvas behind all DOM content.
