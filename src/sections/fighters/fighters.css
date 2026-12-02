@@ -86,8 +86,10 @@
 .fighters__info {
   position: absolute;
   left: var(--gutter);
-  top: 33.3%; /* 300 / 900 */
-  width: 300px;
+  /* artboard: 300 / 900; starts higher now that a bio follows Origin, so
+     the paragraph clears the roster's left tiles */
+  top: max(150px, 19%);
+  width: 320px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -129,6 +131,23 @@
   font-weight: 600;
   font-size: 20px;
   letter-spacing: 0.04em;
+}
+/* bio: thin divider, then a short paragraph */
+.fighters__divider {
+  display: block;
+  width: min(320px, 100%);
+  height: 1px;
+  margin-top: 20px;
+  background: rgba(255, 255, 255, 0.22);
+}
+.fighters__bio {
+  margin: 14px 0 0;
+  max-width: 320px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  color: #cfd3dd;
+  text-shadow: 0 2px 12px rgba(5, 6, 13, 0.8);
 }
 
 /* ── roster: 11 × 3 frosted-glass tiles, bottom centre ──────────────────── */
@@ -181,6 +200,12 @@
   translate: -50% 0;
   pointer-events: none;
 }
+/* a fighter with a `face` point: put that point in the middle of the tile
+   (translate % = the image's own size, so it works at any tile size) */
+.roster__portrait--focus {
+  top: 50%;
+  translate: calc(var(--fx) * -100%) calc(var(--fy) * -100%);
+}
 /* no portrait: the name, in small caps */
 .roster__name {
   position: absolute;
@@ -212,17 +237,60 @@
   background: rgba(10, 12, 30, 0.28);
 }
 
-/* ── tablet: info on top of the stage's left, smaller roster ────────────── */
-@media (max-width: 1023px) {
+/* ── wide screens: keep the roster clear of the info column ──────────────
+   The roster is centred and the info column (with its bio) sits on the left;
+   below ~1530px they'd share a strip. Narrow the roster just enough that it
+   starts right of the info column (gutter + 320px + 24px), never under 560px.
+   That fits from 1376px up (1376 − 2 × 408 = 560); narrower screens stack. */
+@media (min-width: 1376px) {
+  .roster {
+    width: clamp(560px, calc(100vw - 2 * (var(--gutter) + 344px)), 760px);
+  }
+}
+
+/* ── laptops under 1376px + tablets: stacked, like the phone ─────────────
+   No room for a side column with a 320px bio next to a centred 11-wide
+   roster, so: title, render, info, then the full roster (no inner scroll). */
+@media (max-width: 1375px) {
+  .fighters {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 56px var(--gutter) 64px;
+  }
+  .fighters__shade {
+    background: linear-gradient(0deg, rgba(5, 6, 13, 0.92) 0%, rgba(5, 6, 13, 0.45) 45%, rgba(5, 6, 13, 0.1) 75%);
+  }
+  .fighters__light {
+    height: 60%;
+  }
+  .fighters__title {
+    position: static;
+  }
+  .fighters__stage {
+    position: relative;
+    inset: auto;
+    height: clamp(380px, 52vw, 560px);
+    margin-top: 16px;
+  }
+  .stage__img {
+    bottom: 0;
+    height: 100%;
+  }
   .fighters__info {
-    top: 150px;
-    width: 240px;
+    position: static;
+    width: auto;
+    margin-top: 20px;
   }
   .roster {
-    bottom: 48px;
-  }
-  .roster__tile {
-    height: 52px;
+    position: relative;
+    left: auto;
+    bottom: auto;
+    translate: none;
+    width: 100%;
+    max-width: 900px;
+    margin-top: 32px;
+    align-self: center;
   }
 }
 
@@ -276,7 +344,7 @@
     left: auto;
     bottom: auto;
     translate: none;
-    width: auto;
+    width: 100%;
     margin-top: 28px;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     /* three rows visible, the rest scrolls inside the box */

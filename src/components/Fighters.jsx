@@ -33,6 +33,21 @@ function preloadRenders() {
   }
 }
 
+/** Name pops in with an overshoot; the other lines (and the bio) rise after it. */
+function popInfo(tl, info, at) {
+  tl.fromTo(
+    info.querySelector('[data-pop]'),
+    { scale: 1.25, autoAlpha: 0, y: 0 },
+    { scale: 1, autoAlpha: 1, duration: 0.3, ease: 'back.out(2.4)' },
+    at,
+  ).fromTo(
+    info.querySelectorAll('[data-rise]'),
+    { y: 10, autoAlpha: 0 },
+    { y: 0, autoAlpha: 1, duration: 0.25, stagger: 0.03, ease: 'power2.out' },
+    at + 0.05,
+  )
+}
+
 function Tile({ fighter, selected, onPick, tabIndex }) {
   return (
     <button
@@ -46,7 +61,14 @@ function Tile({ fighter, selected, onPick, tabIndex }) {
       onClick={() => onPick(fighter.id)}
     >
       {fighter.portrait ? (
-        <img className="roster__portrait" src={fighter.portrait} alt="" loading="lazy" decoding="async" />
+        <img
+          className={`roster__portrait${fighter.face ? ' roster__portrait--focus' : ''}`}
+          src={fighter.portrait}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          style={fighter.face ? { '--fx': fighter.face.x, '--fy': fighter.face.y } : undefined}
+        />
       ) : null}
       <span className={`roster__name${fighter.portrait ? ' roster__name--over' : ''}`}>{fighter.short}</span>
     </button>
@@ -71,6 +93,12 @@ export default function Fighters() {
     FIGHTERS.findIndex((f) => f.id === selectedId),
   )
   const fighter = FIGHTERS[index]
+  // The info column trails the stage: on a switch the old name + bio fade
+  // out first, then this index catches up and the new ones pop in.
+  // (Reduced motion: no fades, the info follows the selection directly.)
+  const [infoIndex, setInfoIndex] = useState(index)
+  const infoFighter = prefersReduced() ? fighter : FIGHTERS[infoIndex]
+  const firstInfo = useRef(true)
 
   // ── On section enter: tiles stagger up from the bottom, then Jin appears ──
   useEffect(() => {
@@ -177,22 +205,32 @@ export default function Fighters() {
       },
       0.08,
     )
-    // name pops (info stack follows)
+    // info: first time, pop straight in; on a switch, fade the old name + bio
+    // out, then let the info column catch up (its effect pops the new ones in)
     const info = infoRef.current
     tl.set(info, { autoAlpha: 1 }, 0)
-      .fromTo(
-        info.querySelector('[data-pop]'),
-        { scale: 1.25, autoAlpha: 0 },
-        { scale: 1, autoAlpha: 1, duration: 0.3, ease: 'back.out(2.4)' },
-        0.15,
+    if (first) {
+      popInfo(tl, info, 0.15)
+    } else {
+      tl.to(
+        info.querySelectorAll('[data-pop], [data-rise]'),
+        { autoAlpha: 0, y: -6, duration: 0.12, ease: 'power1.in', onComplete: () => setInfoIndex(index) },
+        0,
       )
-      .fromTo(
-        info.querySelectorAll('[data-rise]'),
-        { y: 10, autoAlpha: 0 },
-        { y: 0, autoAlpha: 1, duration: 0.25, stagger: 0.03, ease: 'power2.out' },
-        0.2,
-      )
+    }
   }, [index, entered, fighter.render])
+
+  // ── Info: the new name pops, the rest (bio included) rises in after it ──────
+  useLayoutEffect(() => {
+    if (firstInfo.current) {
+      firstInfo.current = false
+      return
+    }
+    if (prefersReduced()) return
+    const tl = gsap.timeline()
+    popInfo(tl, infoRef.current, 0)
+    return () => tl.kill()
+  }, [infoIndex])
 
   useEffect(() => () => tlRef.current?.kill(), [])
 
@@ -237,23 +275,32 @@ export default function Fighters() {
 
       <div className="fighters__info" ref={infoRef} aria-live="polite">
         <span className="fighters__short" data-pop>
-          {fighter.short}
+          {infoFighter.short}
         </span>
         <span className="fighters__full" data-rise>
-          {show(fighter.full)}
+          {show(infoFighter.full)}
         </span>
         <span className="fighters__label" data-rise>
           Fighting style
         </span>
         <span className="fighters__value" data-rise>
-          {show(fighter.style)}
+          {show(infoFighter.style)}
         </span>
         <span className="fighters__label" data-rise>
           Origin
         </span>
         <span className="fighters__value" data-rise>
-          {show(fighter.origin)}
+          {show(infoFighter.origin)}
         </span>
+        {/* no bio → no divider, no paragraph */}
+        {infoFighter.bio ? (
+          <>
+            <span className="fighters__divider" data-rise aria-hidden="true" />
+            <p className="fighters__bio" data-rise>
+              {infoFighter.bio}
+            </p>
+          </>
+        ) : null}
       </div>
 
       <div

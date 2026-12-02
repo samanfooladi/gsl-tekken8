@@ -44,7 +44,13 @@ export async function boot() {
   // no scrolling under the loading screen
   if (!isRevealed()) {
     scroll.stop();
-    whenRevealed().then(() => scroll.start());
+    whenRevealed().then(() => {
+      scroll.start();
+      // The pins were measured while the loading screen hid the scrollbar;
+      // re-measure now that it's back, or the pinned hero stays ~15 px too
+      // wide (a sideways scrollbar on desktop browsers with classic scrollbars).
+      requestAnimationFrame(() => ScrollTrigger.refresh());
+    });
   }
   const pointer = createPointer();
 
