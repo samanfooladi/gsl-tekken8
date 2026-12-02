@@ -28,6 +28,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MQ } from '../../config.js';
 import { debugFolder } from '../../core/debug.js';
+import { isRevealed } from '../../lib/loader.js';
 import { animateChapters, setupCovers } from './chapters.js';
 
 /** Where the fists meet, in VIDEO space (0‥1 of the 480×270 frame). */
@@ -89,6 +90,8 @@ function releaseVideo(video) {
   if (!video?.isConnected) return;
   video.pause();
   for (const source of video.querySelectorAll('source')) source.remove();
+  // the loading screen hands over the clip as an in-memory blob: free it
+  if (video.src.startsWith('blob:')) URL.revokeObjectURL(video.src);
   video.removeAttribute('src');
   video.load();
   video.remove();
@@ -153,7 +156,12 @@ export function init({ scroll }) {
     trigger: root,
     start: 'top bottom+=100%',
     once: true,
-    onEnter: () => !played && loadMedia(root, video),
+    // While the loading screen is up it downloads the clip itself (in full,
+    // into memory) and hands it to the <video>; attaching the streaming
+    // sources here would beat it to it. (This trigger can fire during boot,
+    // before the burn pin exists and the section still measures near the top.)
+    // If that download fails, start() below attaches the files as usual.
+    onEnter: () => !played && isRevealed() && loadMedia(root, video),
   });
 
   mm = gsap.matchMedia();

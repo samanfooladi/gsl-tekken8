@@ -10,19 +10,19 @@
  *   keyart   the hero <img> (decoded)
  *   engine   Lenis + the WebGL burn: textures uploaded, shaders compiled
  *            (resolved by Hero.jsx when boot() returns, or fails)
- *   story    the Story intro media: face-off + lightning images, intro clip
+ *   story    the Story intro media: face-off + lightning images, and the
+ *            intro clip downloaded in full (MP4, 0.46 MB) into memory
  *
  * The hero's load-in timeline and the WebGL hand-over wait for whenRevealed(),
  * so they play AFTER the overlay lifts instead of underneath it.
- * After MAX_WAIT_MS the optional steps are skipped, but scrolling is never
- * unlocked before the engine is ready (pins built); HARD_MAX_MS is the
- * failsafe for an engine that never reports in.
+ * Every step is required: the site is revealed (and scrolling unlocked) only
+ * when the engine has built its pins AND the Story intro clip is fully
+ * downloaded. HARD_MAX_MS is the failsafe for a step that never reports in.
  */
 
-const MAX_WAIT_MS = 12000; // stop waiting for the NON-essential steps (story media) after this
-const HARD_MAX_MS = 45000; // failsafe: reveal even if the engine never reports in
+const HARD_MAX_MS = 45000; // failsafe: reveal even if something never reports in
 const MIN_SHOW_MS = 700; // never just flash the overlay
-const STORY_VIDEO_WAIT_MS = 6000;
+const STORY_VIDEO_WAIT_MS = 4000; // decode of the in-memory clip (not its download)
 
 const t0 = performance.now();
 const tasks = new Map(); // name → { done, resolve }
@@ -112,40 +112,74 @@ const imgDecoded = (src) =>
     img.src = src;
   });
 
+const STORY_CLIP = { mp4: '/assets/story-intro.mp4', webm: '/assets/story-intro.webm' };
+
 /**
- * Story intro media: the face-off + lightning images (into the HTTP cache)
- * and the intro clip on its real <video>. Waits for the engine first, since
- * sections/story decides there whether the motion intro runs at all.
+ * Download the WHOLE intro clip into memory, so the cinematic never waits on
+ * the network. MP4 first: it's the same clip at 0.46 MB vs 1.7 MB for the
+ * WebM, which keeps the wait around 2 s on a normal connection.
+ * Resolves an object URL, or null if neither file loads (the intro then runs
+ * its flash + lightning + titles without the clip).
+ */
+async function downloadClip() {
+  const probe = document.createElement('video');
+  const order = probe.canPlayType('video/mp4') ? [STORY_CLIP.mp4, STORY_CLIP.webm] : [STORY_CLIP.webm, STORY_CLIP.mp4];
+  for (const url of order) {
+    try {
+      const res = await fetch(url);
+      const type = res.headers.get('content-type') || '';
+      if (!res.ok || !type.startsWith('video/')) continue; // dev server answers 404s with HTML
+      return URL.createObjectURL(await res.blob());
+    } catch {
+      /* try the next format */
+    }
+  }
+  return null;
+}
+
+/**
+ * Story intro media, all of it before the site is revealed: the face-off +
+ * lightning images (decoded) and the intro clip, fully downloaded and handed
+ * to its real <video>. Downloads start at once, in parallel with the engine;
+ * the clip is attached once the engine has decided the motion intro runs.
  */
 async function storyMedia() {
   const mobile = window.matchMedia('(max-width: 767px)').matches;
+  const reduced =
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    new URLSearchParams(window.location.search).has('reduced');
   const face = mobile ? '/assets/story-faceoff-mobile.webp' : '/assets/story-faceoff.webp';
   const images = Promise.all([face, '/assets/lightning-clash.webp'].map(imgDecoded));
+  // reduced motion never plays the intro: don't download the clip at all
+  const clipUrl = reduced ? Promise.resolve(null) : downloadClip();
 
   // (this runs before React has rendered: query the DOM only after the boot)
   await tasks.get('engine').promise;
   const root = document.querySelector('[data-section="story"]');
-  if (!root) return images;
-  const video = root.querySelector('[data-story-video]');
-  // Only the motion intro plays the clip. Attach its sources the same way
-  // sections/story does (same `data-loaded` flag, so it won't load it twice).
-  const motion = root.classList.contains('is-motion');
-  if (motion && video?.isConnected && !video.dataset.loaded) {
-    video.dataset.loaded = '1';
-    for (const s of video.querySelectorAll('source[data-src]')) s.src = s.dataset.src;
-    video.load();
+  const video = root?.querySelector('[data-story-video]');
+  const motion = root?.classList.contains('is-motion');
+  const url = await clipUrl;
+
+  if (!motion || !video?.isConnected || video.dataset.loaded) {
+    if (url) URL.revokeObjectURL(url); // no intro to play
+    return images;
   }
-  const clip =
-    motion && video?.isConnected && video.dataset.loaded
-      ? new Promise((resolve) => {
-          if (video.readyState >= 4) return resolve();
-          const done = () => (clearTimeout(timer), resolve());
-          const timer = setTimeout(done, STORY_VIDEO_WAIT_MS);
-          video.addEventListener('canplaythrough', done, { once: true });
-          video.addEventListener('error', done, { once: true, capture: true });
-        })
-      : null;
-  await Promise.all([images, clip]);
+  // Same `data-loaded` flag sections/story uses, so it won't fetch the clip
+  // again. Without a URL (both files failed) the flag stays unset and the
+  // story section falls back to its own loading.
+  if (!url) return images;
+  video.dataset.loaded = '1';
+  for (const s of video.querySelectorAll('source')) s.remove();
+  video.src = url;
+  video.load();
+  const decoded = new Promise((resolve) => {
+    if (video.readyState >= 4) return resolve();
+    const done = () => (clearTimeout(timer), resolve());
+    const timer = setTimeout(done, STORY_VIDEO_WAIT_MS); // in memory: this is quick
+    video.addEventListener('canplaythrough', done, { once: true });
+    video.addEventListener('error', done, { once: true });
+  });
+  await Promise.all([images, decoded]);
 }
 
 /** Call once, as early as possible (main.jsx). */
@@ -170,9 +204,8 @@ export function startLoader() {
     .catch(() => {})
     .then(() => complete('story'));
 
-  // At the cap, give up on the slow-but-optional steps — but NOT on the engine:
-  // revealing before Lenis + the pins exist lets the visitor scroll natively,
-  // and when the pins then build, their spacing throws them back up the page.
-  setTimeout(() => tasks.get('engine').promise.then(reveal), MAX_WAIT_MS);
+  // Everything above is required: the engine (revealing before the pins exist
+  // lets the visitor scroll ahead and get thrown back) and the Story intro
+  // media (so the cinematic plays fully loaded). Only a hard failsafe remains.
   setTimeout(reveal, HARD_MAX_MS);
 }
