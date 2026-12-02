@@ -14,10 +14,13 @@
  *
  * The hero's load-in timeline and the WebGL hand-over wait for whenRevealed(),
  * so they play AFTER the overlay lifts instead of underneath it.
- * A hard cap makes sure a slow/failed asset never keeps the site hidden.
+ * After MAX_WAIT_MS the optional steps are skipped, but scrolling is never
+ * unlocked before the engine is ready (pins built); HARD_MAX_MS is the
+ * failsafe for an engine that never reports in.
  */
 
-const MAX_WAIT_MS = 12000; // reveal anyway after this
+const MAX_WAIT_MS = 12000; // stop waiting for the NON-essential steps (story media) after this
+const HARD_MAX_MS = 45000; // failsafe: reveal even if the engine never reports in
 const MIN_SHOW_MS = 700; // never just flash the overlay
 const STORY_VIDEO_WAIT_MS = 6000;
 
@@ -167,5 +170,9 @@ export function startLoader() {
     .catch(() => {})
     .then(() => complete('story'));
 
-  setTimeout(reveal, MAX_WAIT_MS);
+  // At the cap, give up on the slow-but-optional steps — but NOT on the engine:
+  // revealing before Lenis + the pins exist lets the visitor scroll natively,
+  // and when the pins then build, their spacing throws them back up the page.
+  setTimeout(() => tasks.get('engine').promise.then(reveal), MAX_WAIT_MS);
+  setTimeout(reveal, HARD_MAX_MS);
 }

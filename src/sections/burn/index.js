@@ -45,6 +45,9 @@ const KEYART = '/assets/keyart.jpg';
 const KEYART_VIDEO = '/assets/keyart-loop.mp4';
 const LAYER_B = '/assets/burn-b.jpg';
 const STORY_CLIP = { webm: '/assets/story-intro.webm', mp4: '/assets/story-intro.mp4' };
+/** Frame 0 of the Story clip as a still (15 KB) — far cheaper than downloading
+ *  the whole 1.7 MB clip just to read one frame from it (clipFirstFrame). */
+const STORY_FRAME0 = '/assets/story-intro-frame0.jpg';
 
 /**
  * Layer B = the Story clip's first frame, grabbed into a canvas. The clip is
@@ -129,7 +132,7 @@ async function loadAssets() {
   ]);
   const [textureA, textureB, keyartImg, maskImg] = await Promise.all([
     hasVideo ? loadVideoTexture(KEYART_VIDEO).catch(() => loadTexture(KEYART)) : loadTexture(KEYART),
-    hasB ? loadTexture(LAYER_B) : clipFirstFrame(),
+    hasB ? loadTexture(LAYER_B) : loadTexture(STORY_FRAME0).catch(() => clipFirstFrame()),
     loadImage(KEYART),
     hasMask ? loadImage(PAINTED_MASK).catch(() => null) : null,
     // burnLayers paints with these: canvas text silently falls back otherwise.

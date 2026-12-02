@@ -161,8 +161,10 @@ export default function Hero() {
     return () => mm.revert()
   }, [])
 
-  // Scroll + WebGL engine (Lenis, the pinned burn, the living fire): loaded
-  // after first paint so it never delays the LCP <img>.
+  // Scroll + WebGL engine (Lenis, the pinned burn, the living fire): started
+  // right after first paint. The loading screen covers the page until it's
+  // ready, so waiting for the window `load` event would only make that wait
+  // longer (and the page must not be scrollable before the pins exist).
   useEffect(() => {
     let cancelled = false
     let destroy = null
@@ -177,7 +179,7 @@ export default function Hero() {
       } finally {
         if (!cancelled) complete('engine')
       }
-    })
+    }, { waitForLoad: false })
     return () => {
       cancelled = true
       cancelIdle()

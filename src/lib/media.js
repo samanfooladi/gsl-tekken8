@@ -19,8 +19,12 @@ export async function assetExists(url, mimePrefix) {
 }
 
 
-/** Run `fn` once the page has painted and the main thread is idle. */
-export function afterFirstPaint(fn) {
+/**
+ * Run `fn` once the page has painted and the main thread is idle.
+ * `waitForLoad: false` skips waiting for the window `load` event (use it when
+ * a loading screen covers the page, so the wait only delays the reveal).
+ */
+export function afterFirstPaint(fn, { waitForLoad = true } = {}) {
   let id = 0
   let idle = 0
   const go = () => {
@@ -30,7 +34,7 @@ export function afterFirstPaint(fn) {
   const start = () => {
     id = requestAnimationFrame(() => requestAnimationFrame(go))
   }
-  if (document.readyState === 'complete') start()
+  if (!waitForLoad || document.readyState === 'complete') start()
   else window.addEventListener('load', start, { once: true })
   return () => {
     window.removeEventListener('load', start)
