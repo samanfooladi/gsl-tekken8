@@ -1,6 +1,8 @@
 import Hero from './components/Hero.jsx'
 import Story from './components/Story.jsx'
 import Fighters from './components/Fighters.jsx'
+import Modes from './components/Modes.jsx'
+import Gameplay from './components/Gameplay.jsx'
 import SiteFooter from './components/SiteFooter.jsx'
 
 export default function App() {
@@ -10,6 +12,8 @@ export default function App() {
         <Hero />
         <Story />
         <Fighters />
+        <Modes />
+        <Gameplay />
       </main>
       <SiteFooter />
     </>

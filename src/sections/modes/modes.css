@@ -1,0 +1,431 @@
+/* ── Section 4 · New game. New modes. ("Modes" / "ModesMobile" artboards) ──
+ *
+ * Desktop (1440 × 900 artboard): header at 64, body at 220; a 420 px menu of
+ * slanted 72 px buttons, 64 px gap, then the 16:9 preview + details.
+ * The preview is capped by the viewport height so the whole section fits a
+ * laptop screen; the details row follows the preview's width.
+ */
+
+.modes {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 64px var(--gutter) 64px;
+  background: radial-gradient(ellipse at 75% 45%, #0f3140 0%, #0a1722 45%, #06080f 100%);
+}
+/* faint scanlines */
+.modes__scan {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 3px);
+}
+
+.modes__head,
+.modes__body {
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* ── header ─────────────────────────────────────────────────────────────── */
+.modes__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.modes__titles {
+  display: flex;
+  flex-direction: column;
+}
+.modes__eyebrow {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+.modes__title {
+  margin: 10px 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  /* the artboard says 64px, but Front Lines runs wide: this keeps the
+     headline on one line beside the hint */
+  font-size: clamp(38px, 3.5vw, 60px);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+.modes__accent {
+  color: var(--accent);
+}
+.modes__hint {
+  flex: none;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8d93a6;
+}
+
+/* ── body: menu | preview + details ─────────────────────────────────────── */
+.modes__body {
+  display: grid;
+  grid-template-columns: 420px minmax(0, 1fr);
+  column-gap: 64px;
+  align-items: start;
+  margin-top: 56px; /* 220 − 64 − header */
+}
+
+/* ── menu ───────────────────────────────────────────────────────────────── */
+.modes__menu {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.modes__btn {
+  position: relative;
+  height: 72px;
+  padding: 0 40px 0 24px;
+  border: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.05);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  transition:
+    background-color 0.25s ease,
+    padding-left 0.25s ease;
+}
+.modes__btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  padding-left: 30px;
+}
+.modes__btn.is-selected {
+  background: var(--accent);
+  padding-left: 24px;
+}
+/* clip-path hides the outline, so draw focus inside */
+.modes__btn:focus-visible {
+  outline: none;
+  box-shadow: inset 3px 0 0 var(--cyan), inset 0 0 0 1px rgba(41, 211, 230, 0.6);
+}
+.modes__btn-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.modes__btn-name {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.modes__btn-tag {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #8d93a6;
+  transition: color 0.25s ease;
+}
+.modes__btn.is-selected .modes__btn-tag {
+  color: rgba(255, 255, 255, 0.85);
+}
+.modes__btn-arrow {
+  font-size: 20px;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+.modes__btn.is-selected .modes__btn-arrow {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── preview ────────────────────────────────────────────────────────────── */
+.modes__main {
+  /* 16:9, but never taller than the screen leaves room for */
+  width: min(100%, calc((100svh - 400px) * 16 / 9));
+  min-width: min(100%, 560px);
+}
+.modes__preview {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: repeating-linear-gradient(135deg, #132530 0 18px, #0f1d26 18px 36px);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%);
+}
+.modes__media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.modes__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.modes__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(0deg, rgba(5, 7, 13, 0.45), rgba(5, 7, 13, 0) 35%);
+}
+.modes__line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--cyan));
+}
+.modes__tag {
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  padding: 4px 10px;
+  background: rgba(5, 7, 13, 0.7);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+/* ── details ────────────────────────────────────────────────────────────── */
+.modes__details {
+  margin-top: 24px;
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+}
+.modes__copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.modes__type {
+  display: none; /* phone only; desktop shows the tag on the preview */
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+.modes__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 38px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.modes__text {
+  margin: 12px 0 0;
+  max-width: 520px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #cfd3dd;
+}
+.modes__text-short {
+  display: none;
+}
+.modes__side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  padding-top: 6px;
+}
+.modes__chips {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.modes__chip {
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-nav);
+  white-space: nowrap;
+}
+.modes__cta {
+  height: 48px;
+  padding: 0 22px;
+  gap: 10px;
+  font-size: 17px;
+}
+
+/* ── short laptop screens: slimmer menu buttons ─────────────────────────── */
+@media (max-height: 820px) and (min-width: 768px) {
+  .modes__body {
+    margin-top: 40px;
+  }
+  .modes__btn {
+    height: 60px;
+  }
+  .modes__btn-name {
+    font-size: 21px;
+  }
+}
+
+/* ── narrower desktops / tablets ────────────────────────────────────────── */
+@media (max-width: 1180px) {
+  .modes__body {
+    grid-template-columns: 300px minmax(0, 1fr);
+    column-gap: 40px;
+  }
+  .modes__btn-name {
+    font-size: 20px;
+  }
+  .modes__details {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .modes__side {
+    align-items: flex-start;
+    padding-top: 0;
+  }
+}
+
+/* ── phone: chips row, full-width preview, then name, text, button ──────── */
+@media (max-width: 767px) {
+  .modes {
+    min-height: 0;
+    padding: 48px var(--gutter) 56px;
+  }
+  .modes__eyebrow {
+    font-size: 12px;
+  }
+  .modes__title {
+    margin-top: 8px;
+    font-size: 34px;
+    line-height: 1;
+  }
+  .modes__title .modes__accent {
+    display: block;
+  }
+  .modes__hint {
+    display: none;
+  }
+  .modes__body {
+    display: block;
+    margin-top: 28px;
+  }
+
+  /* swipeable row of chips, bleeding off the right edge */
+  .modes__menu {
+    flex-direction: row;
+    gap: 8px;
+    margin-right: calc(-1 * var(--gutter));
+    padding-right: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .modes__menu::-webkit-scrollbar {
+    display: none;
+  }
+  .modes__btn,
+  .modes__btn:hover,
+  .modes__btn.is-selected {
+    flex: none;
+    height: 44px;
+    padding: 0 16px;
+    scroll-snap-align: start;
+    background: rgba(255, 255, 255, 0.08);
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  }
+  .modes__btn.is-selected {
+    background: var(--accent);
+  }
+  .modes__btn-name {
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .modes__btn-tag,
+  .modes__btn-arrow {
+    display: none;
+  }
+
+  .modes__main {
+    width: auto;
+    min-width: 0;
+  }
+  /* full-bleed preview, no cut corner, no tag */
+  .modes__preview {
+    margin: 22px calc(-1 * var(--gutter)) 0;
+    background: repeating-linear-gradient(135deg, #132530 0 12px, #0f1d26 12px 24px);
+    clip-path: none;
+  }
+  .modes__shade,
+  .modes__tag {
+    display: none;
+  }
+
+  .modes__details {
+    display: block;
+  }
+  .modes__type {
+    display: block;
+  }
+  .modes__name {
+    margin-top: 6px;
+    font-size: 28px;
+  }
+  .modes__text {
+    font-size: 15px;
+  }
+  .modes__text-long {
+    display: none;
+  }
+  .modes__text-short {
+    display: inline;
+  }
+  .modes__side {
+    display: block;
+    padding: 0;
+  }
+  .modes__chips {
+    display: none;
+  }
+  .modes__cta {
+    display: flex;
+    width: 100%;
+    height: 50px;
+    margin-top: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modes__btn,
+  .modes__btn-tag,
+  .modes__btn-arrow {
+    transition: none;
+  }
+}

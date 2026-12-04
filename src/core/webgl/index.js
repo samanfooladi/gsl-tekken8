@@ -63,6 +63,17 @@ export function createWebGL({ canvas, scroll }) {
     objects.resize();
   };
   window.addEventListener('resize', onResize);
+  // The vertical scrollbar coming or going (the loader and the Story intro
+  // lock scrolling) changes the page width without a window 'resize', so
+  // watch the root's width too and keep the canvas exactly page-wide.
+  let lastWidth = document.documentElement.clientWidth;
+  const widthObserver = new ResizeObserver(() => {
+    const w = document.documentElement.clientWidth;
+    if (w === lastWidth) return;
+    lastWidth = w;
+    onResize();
+  });
+  widthObserver.observe(document.documentElement);
 
   const onRefresh = () => domSync.measure();
   ScrollTrigger.addEventListener('refresh', onRefresh);
@@ -139,6 +150,7 @@ export function createWebGL({ canvas, scroll }) {
       offSync();
       offRender();
       window.removeEventListener('resize', onResize);
+      widthObserver.disconnect();
       ScrollTrigger.removeEventListener('refresh', onRefresh);
       objects.clear();
       postfx.dispose();

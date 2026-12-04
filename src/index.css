@@ -44,6 +44,11 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Nothing may scroll the page sideways (oversized art, flashes, pins while
+     they re-measure). `clip`, not `hidden`: `hidden` would make the page a
+     scroll container and break position: sticky (Story background) and the
+     ScrollTrigger pins; `clip` only cuts off what sticks out. */
+  overflow-x: clip;
 }
 
 body {
@@ -645,6 +650,7 @@ button {
 .webgl {
   position: fixed;
   inset: 0;
+  max-width: 100%; /* never wider than the page, even for a frame */
   z-index: 0;
   pointer-events: none;
 }

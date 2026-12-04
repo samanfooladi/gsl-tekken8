@@ -272,6 +272,9 @@
 .story-chapters {
   position: relative;
   isolation: isolate;
+  /* chapter covers wait 80px off to the side before they slide in; `clip`
+     (not `hidden`) so the sticky background inside keeps working */
+  overflow-x: clip;
   padding: 110px var(--gutter) 64px;
   background: #0b0e18;
 }
