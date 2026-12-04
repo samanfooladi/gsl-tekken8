@@ -58,7 +58,9 @@ export function createRenderer(canvas) {
   const viewport = { width: 1, height: 1, dpr: 1, aspect: 1 };
 
   function resize() {
-    viewport.width = window.innerWidth;
+    // clientWidth, not innerWidth: innerWidth counts the vertical scrollbar,
+    // which made the fixed canvas ~15px wider than the page.
+    viewport.width = document.documentElement.clientWidth || window.innerWidth;
     viewport.height = window.innerHeight;
     viewport.aspect = viewport.width / viewport.height;
     viewport.dpr = Math.min(window.devicePixelRatio || 1, dprCap()); // 1.75 desktop, 1.5 phone
