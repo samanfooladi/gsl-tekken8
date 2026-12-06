@@ -14,9 +14,9 @@ export const NAV_LINKS = [
 ]
 
 export const PLATFORMS = [
-  { id: 'ps', name: 'PlayStation 5', label: 'Buy on PlayStation 5', logo: '/assets/logo-ps.png', h: 30, mh: 24 },
-  { id: 'xbox', name: 'Xbox Series X|S', label: 'Buy on Xbox Series X|S', logo: '/assets/logo-xbox.png', h: 32, mh: 26 },
-  { id: 'steam', name: 'Steam · PC', label: 'Buy on Steam', logo: '/assets/logo-steam.png', h: 32, mh: 26 },
+  { id: 'ps', name: 'PlayStation 5', short: 'PS5', label: 'Buy on PlayStation 5', logo: '/assets/logo-ps.png', h: 30, mh: 24 },
+  { id: 'xbox', name: 'Xbox Series X|S', short: 'Xbox', label: 'Buy on Xbox Series X|S', logo: '/assets/logo-xbox.png', h: 32, mh: 26 },
+  { id: 'steam', name: 'Steam · PC', short: 'Steam', label: 'Buy on Steam', logo: '/assets/logo-steam.png', h: 32, mh: 26 },
 ]
 
 export const REVIEWS = [
