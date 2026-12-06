@@ -4,7 +4,7 @@ import Fighters from './components/Fighters.jsx'
 import Modes from './components/Modes.jsx'
 import Gameplay from './components/Gameplay.jsx'
 import Editions from './components/Editions.jsx'
-import SiteFooter from './components/SiteFooter.jsx'
+import Footer from './components/Footer.jsx'
 
 export default function App() {
   return (
@@ -17,7 +17,7 @@ export default function App() {
         <Gameplay />
         <Editions />
       </main>
-      <SiteFooter />
+      <Footer />
     </>
   )
 }
