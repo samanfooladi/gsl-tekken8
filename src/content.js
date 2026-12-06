@@ -26,3 +26,37 @@ export const REVIEWS = [
   { score: '9', of: '10', outlet: 'Game Rant' },
   { score: '5', of: '5', outlet: 'Hardcore Gamer' },
 ]
+
+// ── Footer ──────────────────────────────────────────────────────────────────
+// Outbound URLs point at the official channels; check them before launch.
+export const FOOTER_GAME_LINKS = [
+  { label: 'Story', href: '#story' },
+  { label: 'Fighters', href: '#fighters' },
+  { label: 'Modes', href: '#modes' },
+  { label: 'Gameplay', href: '#gameplay' },
+  { label: 'Editions', href: '#editions' },
+]
+
+export const FOOTER_SUPPORT_LINKS = [
+  { label: 'News', href: 'https://tekken.com/news' },
+  { label: 'Patch notes', href: 'https://tekken.com/patchnotes' },
+  { label: 'FAQ', href: 'https://tekken.com/faq' },
+  { label: 'Contact support', href: 'https://www.bandainamcoent.com/support' },
+  { label: 'Bandai Namco', href: 'https://www.bandainamcoent.com' },
+]
+
+export const FOOTER_LEGAL_LINKS = [
+  { label: 'Privacy policy', href: 'https://www.bandainamcoent.com/legal/privacy-policy' },
+  { label: 'Terms of use', href: 'https://www.bandainamcoent.com/legal/terms-of-use' },
+  { label: 'Cookie settings', href: 'https://www.bandainamcoent.com/legal/cookie-policy' },
+  { label: 'Accessibility', href: 'https://www.bandainamcoent.com/legal/accessibility' },
+]
+
+/** each `id` maps to a react-icons glyph in Footer.jsx */
+export const SOCIAL_LINKS = [
+  { id: 'x', label: 'TEKKEN on X', href: 'https://x.com/TEKKEN' },
+  { id: 'youtube', label: 'TEKKEN on YouTube', href: 'https://www.youtube.com/@TEKKEN' },
+  { id: 'instagram', label: 'TEKKEN on Instagram', href: 'https://www.instagram.com/tekken_official/' },
+  { id: 'facebook', label: 'TEKKEN on Facebook', href: 'https://www.facebook.com/tekken' },
+  { id: 'tiktok', label: 'TEKKEN on TikTok', href: 'https://www.tiktok.com/@tekken_official' },
+]

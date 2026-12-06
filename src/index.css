@@ -656,36 +656,9 @@ button {
 }
 
 /* Everything in the DOM sits above the canvas. */
-main,
-.site-footer {
+main {
   position: relative;
   z-index: 1;
-}
-
-/* ==========================================================================
-   Footer line
-   ========================================================================== */
-
-.site-footer {
-  background: var(--ground);
-  padding: 22px var(--gutter) 28px;
-  border-top: 1px solid var(--hairline);
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--text-mute);
-}
-.site-footer p {
-  margin: 0;
-  max-width: 900px;
-}
-.site-footer a {
-  color: #fff;
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 3px;
-}
-.site-footer a:hover {
-  color: var(--cyan);
 }
 
 /* ==========================================================================
@@ -1040,10 +1013,6 @@ main,
   }
   .score__outlet {
     font-size: 11px;
-  }
-
-  .site-footer {
-    font-size: 12px;
   }
 }
 
