@@ -519,30 +519,49 @@
 }
 .story-spine {
   position: absolute;
+  /* centre of the rows' 96px gutter (the rows span the pair's full width,
+     so 50% here is always the middle of that empty column) */
   left: 50%;
-  top: -60px;
-  bottom: 0;
-  width: 2px;
+  /* = translateX(-50%) for a 2px line, without a transform: GSAP owns the
+     transform (scaleY draw) and would overwrite it */
   margin-left: -1px;
+  /* from just under the chapter 1 cover (pair margin-top 120px) to the
+     closing row's top rule (.story-close margin-top 60px) */
+  top: -96px;
+  bottom: -60px;
+  width: 2px;
   background: linear-gradient(180deg, var(--accent), rgba(155, 77, 255, 0.7) 50%, var(--cyan));
   transform-origin: 50% 0;
   pointer-events: none;
 }
 .chapter--row {
   position: relative;
-  display: flex;
+  /* text | empty 96px gutter (the spine runs down its middle) | cover */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr);
   align-items: center;
-  gap: 96px;
 }
 .chapter--row .chapter__text {
-  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
 }
 .chapter--row .cover {
-  flex: none;
-  width: min(720px, 55%);
+  width: 100%;
+}
+/* chapter 2: text | gutter | cover */
+.chapter--right .chapter__text {
+  grid-column: 1;
+}
+.chapter--right .cover {
+  grid-column: 3;
+}
+/* chapter 3: cover | gutter | text */
+.chapter--left .cover {
+  grid-column: 1;
+}
+.chapter--left .chapter__text {
+  grid-column: 3;
 }
 /* chapter 2: text left (right-aligned), cover right */
 .chapter--right .chapter__text {
@@ -609,8 +628,30 @@
 }
 
 /* ── tablet: rows stack (cover, then text) ───────────────────────────────── */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  /* laptop ("Story · laptop 1280"): same grid + centred spine as desktop,
+     tighter padding and type; 1440+ keeps the desktop values */
+  .story-chapters {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+  .chapter--open .chapter__title {
+    font-size: clamp(56px, 5.94vw, 80px); /* ≈76px at 1280 */
+  }
+  .chapter--open .cover {
+    width: min(1000px, 100%);
+  }
+  .chapter--row .chapter__title {
+    font-size: clamp(40px, 3.9vw, 58px); /* ≈50px at 1280 */
+  }
+  .chapter__text p {
+    font-size: 16px;
+  }
+}
+
 @media (max-width: 1023px) {
   .chapter--row {
+    display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 28px;
