@@ -463,7 +463,7 @@
   position: relative;
 }
 .chapter--open .chapter__lead {
-  margin: 28px 0 0;
+  margin: 28px 0 28px;
   max-width: 640px;
   font-size: 18px;
   line-height: 1.65;

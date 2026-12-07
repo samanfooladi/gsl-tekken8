@@ -17,21 +17,21 @@ export const EDITIONS = [
     id: 'standard',
     name: 'Standard',
     tag: 'Base game',
-    price: '[PRICE]',
+    price: '$31.99',
     cover: '/assets/editions/tekken8-standard-edition-sku.webp',
   },
   {
     id: 'advanced',
     name: 'Advanced',
     tag: 'Digital only',
-    price: '[PRICE]',
+    price: '$39.99',
     cover: '/assets/editions/tekken-8-advanced-edition-1920-1080.webp',
   },
   {
     id: 'deluxe',
     name: 'Deluxe',
     tag: 'Digital only',
-    price: '[PRICE]',
+    price: '$63.99',
     cover: '/assets/editions/tekken8-s2-deluxe-edition-sku.webp',
   },
   {
@@ -39,7 +39,7 @@ export const EDITIONS = [
     name: 'Ultimate',
     tag: 'Best value',
     gold: true,
-    price: '[PRICE]',
+    price: '$71.99',
     cover: '/assets/editions/tekken8-s2-ultimate-edition-sku.webp',
   },
 ]
@@ -67,7 +67,7 @@ export const ROWS = [
 export const SEASON_3_PASS = {
   name: 'Season 3 Pass',
   tag: 'Add-on · not an edition',
-  price: '[PRICE]',
+  price: '$27.99',
   cover: '/assets/editions/tekken-8-purchase-sku-season-3-pass-high-res.webp',
   items: [
     { label: '4 new fighters', note: 'Kunimitsu, Bob, Roger Jr., Yujiro Hanma' },

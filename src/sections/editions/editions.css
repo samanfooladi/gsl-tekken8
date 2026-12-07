@@ -359,6 +359,8 @@
   background: rgba(10, 20, 30, 0.86);
   box-shadow: inset 0 0 0 1px var(--hairline);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut-lg)), calc(100% - var(--cut-lg)) 100%, 0 100%);
+  /* the name is sized against this card's width (cqi), see .ed-summary__name */
+  container-type: inline-size;
 }
 .ed-summary__line {
   position: absolute;
@@ -370,9 +372,13 @@
 }
 .ed-summary__head {
   display: flex;
+  flex-wrap: wrap; /* last resort: the price drops under the name, never clipped */
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px 16px;
+}
+.ed-summary__head > div {
+  min-width: 0;
 }
 .ed-summary__eyebrow,
 .ed-summary__label {
@@ -387,7 +393,9 @@
   margin: 6px 0 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 34px;
+  /* One long word ("Advanced", "Standard") can't wrap, so it scales with the
+     card instead (the price scales too), leaving room for the price beside it. */
+  font-size: clamp(20px, 7.6cqi, 34px);
   line-height: 1;
   text-transform: uppercase;
 }
@@ -421,7 +429,7 @@
   flex: none;
   font-family: var(--font-ui);
   font-weight: 700;
-  font-size: 32px;
+  font-size: clamp(22px, 9.3cqi, 32px);
   line-height: 1;
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
@@ -843,10 +851,10 @@
     padding: 22px 18px;
   }
   .ed-summary__name {
-    font-size: 28px;
+    font-size: clamp(20px, 7.6cqi, 28px);
   }
   .ed-summary__price {
-    font-size: 26px;
+    font-size: clamp(20px, 9.3cqi, 26px);
   }
   .ed-summary__compare {
     display: flex;
