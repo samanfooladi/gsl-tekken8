@@ -55,7 +55,7 @@ function Tile({ fighter, selected, onPick, tabIndex }) {
       className={`roster__tile${selected ? ' is-selected' : ''}`}
       aria-pressed={selected}
       aria-label={fighter.full || fighter.short}
-      title={fighter.short}
+      title={fighter.full || fighter.short}
       tabIndex={tabIndex}
       data-fighter={fighter.id}
       onClick={() => onPick(fighter.id)}
