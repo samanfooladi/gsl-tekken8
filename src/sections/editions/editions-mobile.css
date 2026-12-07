@@ -1,0 +1,368 @@
+/* ── Section 6 · Choose your edition, phone layout (≤767px) ─────────────────
+   "Editions · phone" board. Rendered only on phones by EditionsMobile.jsx,
+   so nothing here needs a media query. One column, 24px sides, ~1030px tall. */
+
+.edm {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 40px 24px 32px;
+  /* same ground as the desktop section: fades in under Gameplay */
+  background:
+    linear-gradient(180deg, var(--ground) 0, rgba(var(--ground-rgb), 0) 160px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 30% 20%, #0f2a3a 0%, #0a1722 45%, #06080f 100%);
+}
+
+/* ── header ─────────────────────────────────────────────────────────────── */
+.edm-eyebrow {
+  display: block;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+.edm-title {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  /* ~32px, but never wider than "Choose your" on one line (two lines total) */
+  font-size: min(32px, calc((100vw - 48px) / 11.3));
+  line-height: 1;
+  text-transform: uppercase;
+}
+.edm-accent {
+  color: var(--accent);
+}
+
+/* ── tags (tiles, banner, S3) ───────────────────────────────────────────── */
+.edm-tag {
+  display: inline-block;
+  padding: 2px 6px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.25;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(5, 7, 13, 0.75);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+.edm-tag--gold {
+  color: #1a1204;
+  background: var(--gold);
+  box-shadow: none;
+}
+.edm-tag--pink {
+  background: var(--accent);
+  box-shadow: none;
+}
+.edm-tag--cyan {
+  color: #041318;
+  background: var(--cyan);
+  box-shadow: none;
+}
+
+/* ── 2 × 2 edition tiles ────────────────────────────────────────────────── */
+.edm-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+.edm-tile {
+  --tile-cut: 14px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  padding: 0 0 8px;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.05);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--tile-cut)), calc(100% - var(--tile-cut)) 100%, 0 100%);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease;
+}
+/* the ring sits above the cover (box-shadow on the button would be under it) */
+.edm-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.edm-tile.is-selected {
+  background: rgba(242, 16, 90, 0.18);
+}
+.edm-tile.is-selected::after {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.edm-tile:focus-visible {
+  outline: none;
+}
+.edm-tile:focus-visible::after {
+  box-shadow: inset 0 0 0 3px var(--cyan);
+}
+.edm-tile__cover {
+  position: relative;
+  display: block;
+  height: 92px;
+  overflow: hidden;
+}
+.edm-tile__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+.edm-tile.is-selected .edm-tile__cover img {
+  opacity: 1;
+}
+.edm-tile__cover .edm-tag {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+}
+.edm-tile__name {
+  margin: 7px 10px 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.edm-tile__price {
+  margin: 2px 10px 0;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+/* ── featured card ──────────────────────────────────────────────────────── */
+.edm-feature {
+  margin-top: 14px;
+  background: rgba(8, 14, 24, 0.85);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.edm-banner {
+  position: relative;
+  height: 96px;
+  overflow: hidden;
+}
+.edm-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.edm-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 7, 13, 0.1) 0%, rgba(5, 7, 13, 0.92) 100%);
+}
+.edm-banner__line {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), rgba(242, 16, 90, 0.4) 60%, rgba(242, 16, 90, 0));
+}
+.edm-banner__tag {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 1;
+}
+.edm-banner__name {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 10px;
+  z-index: 1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.edm-banner__suffix {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: var(--text-mute);
+}
+.edm-feature__body {
+  padding: 12px 14px 14px;
+}
+.edm-lead {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+}
+.edm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.edm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: rgba(242, 16, 90, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(242, 16, 90, 0.6);
+}
+.edm-chip__check {
+  color: var(--cyan);
+  font-weight: 700;
+}
+.edm-platforms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.edm-platform {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.edm-platform img {
+  height: var(--logo-h, 20px);
+  width: auto;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+.edm-platform.is-selected {
+  background: rgba(41, 211, 230, 0.12);
+  box-shadow: inset 0 0 0 2px var(--cyan);
+}
+.edm-platform.is-selected img {
+  opacity: 1;
+}
+.edm-platform:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.edm-buy {
+  width: 100%;
+  height: 52px;
+  margin-top: 10px;
+  padding: 0 16px;
+  font-size: 17px;
+}
+
+/* ── Season 3 Pass: compact add-on row (cyan = an add-on, not an edition) ─ */
+.edm-s3 {
+  margin-top: 14px;
+  padding: 12px;
+  background: rgba(41, 211, 230, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(41, 211, 230, 0.4);
+}
+.edm-s3__row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.edm-s3__thumb {
+  width: 92px;
+  height: 92px;
+  object-fit: cover;
+  box-shadow: inset 0 0 0 1px rgba(41, 211, 230, 0.4);
+}
+.edm-s3__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.edm-s3__title {
+  margin: 5px 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.edm-s3__accent {
+  color: var(--cyan);
+}
+.edm-s3__price {
+  margin-top: 2px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+.edm-s3__line {
+  margin: 1px 0 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--text-soft);
+}
+.edm-s3__buy {
+  width: 100%;
+  height: 46px;
+  margin-top: 10px;
+  padding: 0 16px;
+  font-size: 16px;
+  color: #041318;
+  background: var(--cyan);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+.edm-s3__buy:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edm-tile,
+  .edm-tile__cover img,
+  .edm-platform,
+  .edm-platform img {
+    transition: none;
+  }
+}

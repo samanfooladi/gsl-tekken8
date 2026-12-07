@@ -4,6 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { EDITIONS, DEFAULT_EDITION, ROWS, SEASON_3_PASS } from '../data/editions.js'
 import { OFFICIAL_SITE, PLATFORMS } from '../content.js'
 import '../sections/editions/editions.css'
+import { usePhone } from '../lib/usePhone.js'
+import EditionsMobile from './EditionsMobile.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -235,7 +237,7 @@ function PlatformPicker({ platform, onPick }) {
   )
 }
 
-export default function Editions() {
+function EditionsDesktop() {
   const [reduced] = useState(prefersReduced)
   const [editionId, setEditionId] = useState(DEFAULT_EDITION)
   const [platformId, setPlatformId] = useState(PLATFORMS[0].id)
@@ -540,4 +542,9 @@ export default function Editions() {
       </article>
     </section>
   )
+}
+
+/** Phones (≤767px) get their own layout; laptops and desktops keep the table. */
+export default function Editions() {
+  return usePhone() ? <EditionsMobile /> : <EditionsDesktop />
 }

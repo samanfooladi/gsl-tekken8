@@ -75,6 +75,8 @@ export const SEASON_3_PASS = {
     { label: 'Aurora Outfit Pack', note: '44 designs' },
     { label: '5-day early access' },
   ],
+  /** one line for the compact phone row */
+  short: '4 fighters, new stage, outfits, early access. Needs the base game.',
   requires: 'Requires the TEKKEN 8 base game',
   fine: 'Digital only · all content by 3/31/2027',
 }
