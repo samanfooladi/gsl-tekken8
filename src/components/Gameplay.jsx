@@ -12,9 +12,8 @@ gsap.registerPlugin(ScrollTrigger)
  *  B  "Aggressive new gameplay": text + a Heat meter, beside the combat clip.
  *     The meter follows the clip's currentTime (HEAT_STEPS); bar changes are
  *     tweened with GSAP, and it drops back to low when the loop restarts.
- *  C  "New game, new rivalry": showdown footage + the Guinness record. No
- *     clip yet: the frame shows the artboard's placeholder until
- *     public/assets/rivalry.webm / .mp4 exist (dropping them in is all it takes).
+ *  C  "New game, new rivalry": the Jin vs Kazuya showdown clip + the Guinness
+ *     record.
  *
  * B + C share one sticky, full-viewport wallpaper (.arena__wall) that fades
  * in at the top of B and out at the end of C, with a slow parallax drift.
@@ -42,11 +41,10 @@ const prefersReduced = () =>
   new URLSearchParams(window.location.search).has('reduced')
 
 /** Play `video` only while `target` is on screen (and load nothing before). */
-function playWhileVisible(video, target, canPlay = () => true) {
+function playWhileVisible(video, target) {
   const io = new IntersectionObserver(
     ([e]) => {
       if (e.isIntersecting) {
-        if (!canPlay()) return
         if (video.preload === 'none') video.preload = 'auto'
         video.play().catch(() => {})
       } else {
@@ -62,7 +60,7 @@ function playWhileVisible(video, target, canPlay = () => true) {
   }
 }
 
-function Loop({ className, name, label, poster = true }) {
+function Loop({ className, name, label }) {
   return (
     <video
       className={className}
@@ -70,7 +68,7 @@ function Loop({ className, name, label, poster = true }) {
       loop
       playsInline
       preload="none"
-      poster={poster ? `/assets/${name}-poster.jpg` : undefined}
+      poster={`/assets/${name}-poster.jpg`}
       aria-label={label}
       disablePictureInPicture
     >
@@ -89,27 +87,6 @@ export default function Gameplay() {
   const arenaRef = useRef(null)
   const rivalryRef = useRef(null)
   const shownLit = useRef(0)
-
-  // ── C: the showdown clip, if there is one (placeholder until it has frames)
-  useEffect(() => {
-    const frame = rivalryRef.current
-    const video = frame.querySelector('video')
-    const sources = video.querySelectorAll('source')
-    const onFrames = () => frame.classList.add('has-video')
-    let failed = false
-    // <source> errors don't reach the <video>; the LAST failing one means none worked
-    const onFail = () => (failed = true)
-    video.addEventListener('loadeddata', onFrames)
-    sources[sources.length - 1].addEventListener('error', onFail)
-    const stop = reduced
-      ? () => {}
-      : playWhileVisible(video, frame, () => !failed)
-    return () => {
-      stop()
-      video.removeEventListener('loadeddata', onFrames)
-      sources[sources.length - 1].removeEventListener('error', onFail)
-    }
-  }, [reduced])
 
   // ── B + C wallpaper: a very slow drift while scrolling through them ──────
   useEffect(() => {
@@ -139,13 +116,15 @@ export default function Gameplay() {
     }
   }, [reduced])
 
-  // ── videos: play only while on screen; the combat clip drives the meter ──
+  // ── videos: each plays only while on screen; the combat clip drives the meter
   useEffect(() => {
     if (reduced) return
     const bg = newgenRef.current.querySelector('video')
     const combat = frameRef.current.querySelector('video')
+    const rivalry = rivalryRef.current.querySelector('video')
     const stopBg = playWhileVisible(bg, newgenRef.current)
     const stopCombat = playWhileVisible(combat, frameRef.current)
+    const stopRivalry = playWhileVisible(rivalry, rivalryRef.current)
 
     const onTime = () => {
       const step = heatAt(combat.currentTime)
@@ -156,6 +135,7 @@ export default function Gameplay() {
     return () => {
       stopBg()
       stopCombat()
+      stopRivalry()
       combat.removeEventListener('timeupdate', onTime)
       combat.removeEventListener('seeked', onTime)
     }
@@ -285,11 +265,7 @@ export default function Gameplay() {
           </div>
 
           <div className="rivalry__frame" ref={rivalryRef}>
-            <Loop className="rivalry__video" name="rivalry" label="Jin and Kazuya showdown footage" poster={false} />
-            <span className="rivalry__placeholder" aria-hidden="true">
-              <span className="rivalry__note rivalry__note--long">Footage · city-shattering showdown · loop</span>
-              <span className="rivalry__note rivalry__note--short">Showdown footage · loop</span>
-            </span>
+            <Loop className="rivalry__video" name="rivalry" label="Jin Kazama and Kazuya Mishima showdown footage" />
             <span className="rivalry__line" aria-hidden="true" />
             <span className="rivalry__corner" aria-hidden="true" />
           </div>
