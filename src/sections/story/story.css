@@ -47,8 +47,12 @@
   position: relative;
   display: none; /* no motion branch → straight to the VS layout */
   width: 100%;
+  /* the LARGE viewport (address bar hidden): the intro locks scrolling while
+     it plays, and on phones the bar has usually just slid away, so a
+     100svh intro left a dark strip under it until the visitor scrolled up.
+     On desktop lvh = svh = vh. */
   height: 100vh;
-  height: 100svh;
+  height: 100lvh;
   overflow: hidden;
   background: #000;
 }
@@ -201,6 +205,8 @@
 .story-intro__plate {
   position: absolute;
   bottom: 5.3%; /* 36 / 675 */
+  /* + the address bar's height, so the plates clear it when it's showing */
+  bottom: calc(5.3% + 100lvh - 100svh);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -291,8 +297,9 @@
 .story-bg__sticky {
   position: sticky;
   top: 0;
+  /* large viewport: no strip under it when a phone's address bar hides */
   height: 100vh;
-  height: 100svh;
+  height: 100lvh;
   overflow: hidden;
 }
 .story-bg__img {
@@ -706,6 +713,7 @@
   }
   .story-intro__plate--kazuya {
     bottom: 3%;
+    bottom: calc(3% + 100lvh - 100svh);
   }
   .story-intro__role {
     font-size: 11px;
