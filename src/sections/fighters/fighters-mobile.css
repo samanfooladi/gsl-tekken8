@@ -1,0 +1,342 @@
+/* ── Section 3 · Fighters, phone layout (≤767px) ──────────────────────────────
+   "Characters · phone" boards. Rendered only on phones by FightersMobile.jsx,
+   so nothing here needs a media query. Two layers share one grid cell; the
+   section is as tall as the taller of the two (at least one screen). */
+
+.fm {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: #05060d;
+}
+.fm.is-busy {
+  touch-action: none;
+}
+/* whichever layer is hidden takes no taps; during the sweep neither does */
+.fm[data-view='roster'] .fm-detail,
+.fm[data-view='detail'] .fm-roster,
+.fm.is-busy .fm-roster,
+.fm.is-busy .fm-detail {
+  pointer-events: none;
+}
+
+/* the curtain, with the plum grade */
+.fm-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.fm-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(5, 6, 13, 0.55) 0%, rgba(5, 6, 13, 0) 22%),
+    linear-gradient(0deg, rgba(5, 6, 13, 0.92) 0%, rgba(5, 6, 13, 0.45) 45%, rgba(58, 14, 54, 0.3) 100%);
+}
+.fm-shade--detail {
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 30%, rgba(255, 60, 110, 0.16), rgba(0, 0, 0, 0) 70%),
+    linear-gradient(0deg, rgba(5, 6, 13, 0.95) 0%, rgba(5, 6, 13, 0.6) 40%, rgba(58, 14, 54, 0.35) 100%);
+}
+
+/* ── layer 1: roster ─────────────────────────────────────────────────────── */
+.fm-roster {
+  grid-area: 1 / 1;
+  padding: 44px var(--gutter) 40px;
+}
+.fm-title {
+  margin: 0 0 20px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+.fm-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.fm-tile {
+  position: relative;
+  aspect-ratio: 64 / 90;
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  color: #fff;
+  background: rgba(10, 12, 30, 0.4);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  -webkit-tap-highlight-color: transparent;
+}
+.fm-tile:active {
+  background: rgba(242, 16, 90, 0.35);
+}
+.fm-tile:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+/* the transparent render, cropped to head + shoulders */
+.fm-tile__img {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  height: 230%;
+  width: auto;
+  max-width: none;
+  translate: -50% 0;
+  pointer-events: none;
+}
+/* a fighter with a `face` point: put it in the upper middle of the tile */
+.fm-tile__img--focus {
+  top: 36%;
+  translate: calc(var(--fx) * -100%) calc(var(--fy) * -100%);
+}
+/* no portrait yet: a dashed placeholder */
+.fm-tile--empty::before {
+  content: '';
+  position: absolute;
+  inset: 5px 5px 22px;
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+}
+.fm-tile__name {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 14px 5px 4px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: linear-gradient(0deg, rgba(5, 7, 13, 0.95), rgba(5, 7, 13, 0));
+}
+
+/* ── layer 2: fighter page ───────────────────────────────────────────────── */
+.fm-detail {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 16px var(--gutter) 36px;
+  background: #05060d;
+  visibility: hidden; /* until a tile is tapped (GSAP takes over from there) */
+}
+.fm-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fm-back,
+.fm-step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+  background: rgba(5, 6, 13, 0.5);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  -webkit-tap-highlight-color: transparent;
+}
+.fm-back {
+  border-radius: 12px;
+}
+.fm-back span,
+.fm-step span {
+  translate: 0 -2px; /* the guillemets sit low in Barlow Condensed */
+}
+.fm-back:active,
+.fm-step:active {
+  background: rgba(242, 16, 90, 0.45);
+}
+.fm-back:focus-visible,
+.fm-step:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+.fm-count {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  color: var(--text-nav);
+}
+
+/* the render, centred, feet fading out; ‹ › at the screen edges */
+.fm-figure {
+  position: relative;
+  height: clamp(320px, 56svh, 440px);
+  margin: 4px calc(-1 * var(--gutter)) 0;
+}
+.fm-figure__art {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+.fm-figure__img {
+  height: 100%;
+  width: auto;
+  max-width: calc(100% - 2 * 56px); /* clear of the ‹ › buttons */
+  object-fit: contain;
+  object-position: 50% 100%;
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 98%);
+  mask-image: linear-gradient(180deg, #000 70%, transparent 98%);
+  filter: drop-shadow(0 0 32px rgba(242, 16, 90, 0.4));
+}
+.fm-figure__empty {
+  display: grid;
+  place-items: center;
+  width: 58%;
+  height: 86%;
+  margin-bottom: 6%;
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+.fm-step {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  border-radius: 50%;
+}
+.fm-step--prev {
+  left: 10px;
+}
+.fm-step--next {
+  right: 10px;
+}
+
+.fm-info {
+  position: relative;
+  margin-top: -28px; /* rides up into the faded feet */
+}
+.fm-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 54px;
+  line-height: 0.9;
+  text-transform: uppercase;
+  text-shadow: 0 6px 30px rgba(0, 0, 0, 0.6);
+  overflow-wrap: anywhere;
+}
+.fm-full {
+  margin: 6px 0 0;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-nav);
+}
+.fm-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 18px 0 0;
+}
+.fm-facts > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.fm-label {
+  padding: 3px 8px;
+  background: var(--accent);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.fm-value {
+  margin: 6px 0 0;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+}
+.fm-bio {
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.55;
+  color: #cfd3dd;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  overflow: hidden;
+}
+
+/* ── the slash, above both layers ────────────────────────────────────────── */
+.fm-slash {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  visibility: hidden;
+  overflow: visible;
+}
+.fm-slash line {
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+}
+.fm-slash__glow {
+  stroke: var(--cyan);
+  stroke-width: 22;
+  stroke-opacity: 0.18;
+}
+.fm-slash__edge {
+  stroke: var(--cyan);
+  stroke-width: 11;
+  stroke-opacity: 0.5;
+}
+.fm-slash__core {
+  stroke: var(--accent);
+  stroke-width: 6;
+}
+.fm-slash__centre {
+  stroke: #fff;
+  stroke-width: 1.5;
+}

@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { DEFAULT_FIGHTER, FIGHTERS } from '../data/fighters.js'
 import '../sections/fighters/fighters.css'
+import { usePhone } from '../lib/usePhone.js'
+import FightersMobile from './FightersMobile.jsx'
 
 /**
  * Section 3 · Fighters ("Characters" artboard).
@@ -75,7 +77,7 @@ function Tile({ fighter, selected, onPick, tabIndex }) {
   )
 }
 
-export default function Fighters() {
+function FightersDesktop() {
   const [selectedId, setSelectedId] = useState(DEFAULT_FIGHTER)
   // reduced motion: no enter sequence, the stage shows straight away
   const [entered, setEntered] = useState(prefersReduced)
@@ -320,4 +322,9 @@ export default function Fighters() {
       </div>
     </section>
   )
+}
+
+/** Phones (≤767px) get their own layout; laptops and desktops keep the stage. */
+export default function Fighters() {
+  return usePhone() ? <FightersMobile /> : <FightersDesktop />
 }
