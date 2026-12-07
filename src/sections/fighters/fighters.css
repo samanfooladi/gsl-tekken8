@@ -223,7 +223,7 @@
   text-align: center;
   color: rgba(255, 255, 255, 0.75);
 }
-/* with a portrait the name is only for phones (see below) */
+/* with a portrait the tile shows no name (phones use FightersMobile) */
 .roster__name--over {
   display: none;
 }
@@ -248,10 +248,87 @@
   }
 }
 
-/* ── laptops under 1376px + tablets: stacked, like the phone ─────────────
-   No room for a side column with a 320px bio next to a centred 11-wide
-   roster, so: title, render, info, then the full roster (no inner scroll). */
-@media (max-width: 1375px) {
+/* ── laptops, 1024–1439px: the 1440 composition, scaled ──────────────────
+   Desktop (1440 and up) is untouched; these rules only apply below it.
+   The roster stays an 11 × 3 grid of fixed-size tiles (54 → 62px, 6px gap)
+   anchored to the section bottom; the section height is capped so a tall
+   window doesn't stretch the gaps. */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .fighters {
+    height: clamp(700px, 100vh, 900px);
+    height: clamp(700px, 100svh, 900px);
+  }
+  .fighters__title {
+    left: 48px;
+    /* 60px at 1280 → 64px at 1440 */
+    font-size: clamp(52px, calc(28px + 2.5vw), 64px);
+  }
+  .stage__img {
+    bottom: 170px; /* the feet fade into the space above the roster */
+    height: clamp(520px, 80%, 640px);
+    -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 96%);
+    mask-image: linear-gradient(180deg, #000 62%, transparent 96%);
+  }
+  .fighters__info {
+    left: 48px;
+    top: 124px;
+    width: 340px; /* wide enough that the style line stays on one line */
+  }
+  .fighters__short {
+    /* 64px at 1280 → 76px at 1440 */
+    font-size: clamp(48px, calc(7.5vw - 32px), 76px);
+  }
+  .fighters__label {
+    margin-top: 18px;
+  }
+  .fighters__value {
+    /* 18px at 1280 → 20px at 1440 */
+    font-size: clamp(17px, calc(1.25vw + 2px), 20px);
+    white-space: nowrap;
+  }
+  .fighters__divider {
+    width: 100%;
+    margin-top: 14px;
+  }
+  .fighters__bio {
+    margin-top: 10px;
+    max-width: 340px;
+    /* 14px at 1280 → 15px at 1440 */
+    font-size: clamp(13px, calc(0.625vw + 6px), 15px);
+    line-height: 1.5;
+    /* three lines at most, so the stack clears the roster */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+  .roster {
+    bottom: 36px;
+    width: max-content;
+    grid-template-columns: repeat(11, clamp(54px, 4.8vw, 62px));
+  }
+  .roster__tile {
+    height: auto;
+    aspect-ratio: 1 / 1.13;
+  }
+  .roster__name {
+    font-size: 12px;
+  }
+}
+/* short laptop windows (section under 800px tall): the roster rises with
+   the section bottom into the bio's space, so drop the divider + bio */
+@media (min-width: 1024px) and (max-width: 1439px) and (max-height: 799px) {
+  .fighters__divider,
+  .fighters__bio {
+    display: none;
+  }
+}
+
+/* ── tablets under 1024px: stacked, like the phone ───────────────────────
+   No room for a side column next to a centred 11-wide roster, so: title,
+   render, info, then the full roster (no inner scroll). */
+@media (max-width: 1023px) {
   .fighters {
     height: auto;
     display: flex;
@@ -291,83 +368,6 @@
     max-width: 900px;
     margin-top: 32px;
     align-self: center;
-  }
-}
-
-/* ── phone: title, render (shorter), info, roster 4 per row that scrolls ── */
-@media (max-width: 767px) {
-  .fighters {
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    padding: 44px var(--gutter) 48px;
-  }
-  .fighters__bg {
-    object-position: 50% 30%;
-  }
-  .fighters__shade {
-    background: linear-gradient(0deg, rgba(5, 6, 13, 0.92) 0%, rgba(5, 6, 13, 0.4) 45%, rgba(5, 6, 13, 0.1) 70%);
-  }
-  .fighters__light {
-    height: 60%;
-  }
-  .fighters__title {
-    position: static;
-    font-size: 40px;
-  }
-  .fighters__stage {
-    position: relative;
-    inset: auto;
-    height: 360px;
-    margin-top: 12px;
-  }
-  .stage__img {
-    bottom: 0;
-    height: 100%;
-  }
-  .fighters__info {
-    position: static;
-    width: auto;
-    margin-top: 16px;
-  }
-  .fighters__short {
-    font-size: 48px;
-  }
-  .fighters__label {
-    margin-top: 16px;
-  }
-  .fighters__value {
-    font-size: 18px;
-  }
-  .roster {
-    position: relative;
-    left: auto;
-    bottom: auto;
-    translate: none;
-    width: 100%;
-    margin-top: 28px;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    /* three rows visible, the rest scrolls inside the box */
-    max-height: calc(3 * 84px + 2 * 6px + 8px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 6px 2px 2px;
-    scrollbar-width: thin;
-  }
-  .roster__tile {
-    height: 84px;
-    flex: none;
-  }
-  .roster__name--over {
-    display: block;
-    inset: auto 0 0 0;
-    padding: 4px 5px;
-    text-align: left;
-    color: #fff;
-    background: linear-gradient(0deg, rgba(5, 7, 13, 0.95), rgba(5, 7, 13, 0));
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 }
 

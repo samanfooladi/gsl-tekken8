@@ -35,6 +35,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { onTick, PRIORITY } from './loop.js';
 import { MQ } from '../config.js';
+import { setScroll } from './scrollRef.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -119,7 +120,7 @@ export function createScroll() {
     state.y = y;
   }, PRIORITY.SCROLL);
 
-  return {
+  const api = {
     lenis,
     get y() {
       return state.y;
@@ -146,6 +147,9 @@ export function createScroll() {
       ScrollTrigger.removeEventListener('refresh', onRefresh);
       reducedMq.removeEventListener('change', applyMotionPreference);
       lenis.destroy();
+      setScroll(null);
     },
   };
+  setScroll(api);
+  return api;
 }

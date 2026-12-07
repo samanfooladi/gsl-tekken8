@@ -112,10 +112,11 @@
   position: sticky;
   top: 0;
   z-index: 0;
+  /* large viewport: no strip under it when a phone's address bar hides */
   height: 100vh;
-  height: 100svh;
+  height: 100lvh;
   margin-bottom: -100vh;
-  margin-bottom: -100svh;
+  margin-bottom: -100lvh;
   overflow: hidden;
   pointer-events: none;
 }
